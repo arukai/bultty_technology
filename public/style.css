@@ -1,0 +1,151 @@
+:root {
+  --bg: #eef2ff;
+  --surface: #ffffff;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 20px rgba(79, 70, 229, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, #e0e7ff 0%, var(--bg) 260px);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+
+/* Навигация */
+.navbar {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  padding: 16px 0;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.nav-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.brand { font-size: 1.25rem; font-weight: 700; color: #fff; }
+.brand small { font-weight: 500; opacity: 0.75; font-size: 0.8rem; margin-left: 6px; }
+.nav-links { display: flex; gap: 8px; }
+.nav-links a {
+  text-decoration: none; color: #fff; font-weight: 500; font-size: 0.9rem;
+  padding: 6px 12px; border-radius: 20px; transition: background 0.2s;
+}
+.nav-links a:hover { background: rgba(255, 255, 255, 0.2); }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+/* Статистика */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat {
+  background: var(--surface); border-radius: 14px; padding: 16px;
+  display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.stat:hover { transform: translateY(-3px); }
+.stat-icon { font-size: 1.8rem; }
+.stat-value { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.stat-label { font-size: 0.8rem; color: var(--muted); }
+
+/* Карточкалар */
+.card {
+  background: var(--surface); border-radius: 14px; padding: 22px;
+  margin-bottom: 20px; box-shadow: var(--shadow);
+  animation: fadeUp 0.4s ease both;
+}
+.edit-card { border-left: 5px solid var(--success); }
+h2 { font-size: 1.15rem; margin-bottom: 16px; }
+.section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.section-header h2 { margin-bottom: 0; }
+.tools { display: flex; gap: 8px; }
+.tools input { width: 180px; padding: 8px 12px; }
+
+/* Формалар */
+.form-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+label { font-size: 0.9rem; font-weight: 600; }
+input {
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 1rem; width: 100%; transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+
+/* Батырмалар */
+.btn {
+  padding: 10px 16px; border: none; border-radius: 8px; font-size: 0.95rem;
+  font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-secondary { background: #e2e8f0; color: var(--text); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+.btn-outline:hover { background: var(--bg); }
+.btn-sm { padding: 6px 10px; font-size: 0.85rem; }
+.btn-edit { background: #eab308; color: #fff; }
+.btn-delete { background: var(--danger); color: #fff; }
+.btn-group { display: flex; gap: 10px; }
+
+/* Хабарлама (toast) */
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: 340px;
+  padding: 14px 18px; border-radius: 10px; font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); animation: slideIn 0.3s ease;
+}
+.toast.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.toast.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+.state-box { text-align: center; padding: 28px; color: var(--muted); }
+.hidden { display: none !important; }
+
+/* Кесте */
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+th { background: #f8fafc; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover { background: #f5f3ff; }
+.num { width: 56px; text-align: center; }
+td.num { font-weight: 700; color: var(--primary); }
+.actions-cell { display: flex; gap: 8px; }
+tr.removing { animation: rowOut 0.35s ease forwards; }
+tr.added { animation: rowIn 0.5s ease; }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+.badge.ok { background: #dcfce7; color: #166534; }
+.badge.low { background: #fef3c7; color: #92400e; }
+.badge.out { background: #fee2e2; color: #991b1b; }
+
+/* Диалог */
+dialog {
+  border: none; border-radius: 14px; padding: 24px; max-width: 360px; width: 90%;
+  margin: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+dialog::backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); }
+dialog h3 { margin-bottom: 8px; }
+dialog p { color: var(--muted); margin-bottom: 18px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@keyframes rowOut { to { opacity: 0; transform: translateX(40px); } }
+@keyframes rowIn { from { background: #c7d2fe; } to { background: transparent; } }
+
+@media (max-width: 640px) {
+  .form-row, .stats { grid-template-columns: 1fr; }
+  .nav-content { flex-direction: column; align-items: flex-start; }
+  .tools, .tools input { width: 100%; }
+  th, td { padding: 8px; font-size: 0.9rem; }
+  .toast { left: 16px; right: 16px; max-width: none; }
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Қойманы басқару жүйесі — Нұсқа №5</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand"><span class="brand-icon">📦</span> Қойманы басқару <small>Нұсқа №5</small></div>
+      <nav class="nav-links">
+        <a href="#add-section">Тауар қосу</a>
+        <a href="#list-section">Тауарлар тізімі</a>
+        <a href="/health" target="_blank">API күйі</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="status-banner" class="toast hidden" role="alert"></div>
+
+    <!-- Статистика -->
+    <section class="stats">
+      <div class="stat"><span class="stat-icon">🏷️</span><div><div class="stat-value" id="stat-kinds">0</div><div class="stat-label">Тауар түрлері</div></div></div>
+      <div class="stat"><span class="stat-icon">📊</span><div><div class="stat-value" id="stat-total">0</div><div class="stat-label">Жалпы саны (дана)</div></div></div>
+      <div class="stat"><span class="stat-icon">⚠️</span><div><div class="stat-value" id="stat-low">0</div><div class="stat-label">Аз қалғандар (&lt; 15)</div></div></div>
+    </section>
+
+    <section id="add-section" class="card">
+      <h2>Жаңа тауар қосу</h2>
+      <form id="add-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="add-name">Тауар атауы *</label>
+            <input type="text" id="add-name" placeholder="Мысалы: Ноутбук ASUS" required>
+          </div>
+          <div class="form-group">
+            <label for="add-quantity">Саны (дана) *</label>
+            <input type="number" id="add-quantity" placeholder="Мысалы: 15" min="0" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">＋ Қосу</button>
+      </form>
+    </section>
+
+    <section id="edit-section" class="card edit-card hidden">
+      <h2>Тауарды өзгерту (№ <span id="edit-id-label"></span>)</h2>
+      <form id="edit-form" novalidate>
+        <input type="hidden" id="edit-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-name">Тауар атауы *</label>
+            <input type="text" id="edit-name" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-quantity">Саны (дана) *</label>
+            <input type="number" id="edit-quantity" min="0" required>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn btn-success">Сақтау</button>
+          <button type="button" id="cancel-edit" class="btn btn-secondary">Болдырмау</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="list-section" class="card">
+      <div class="section-header">
+        <h2>Қоймадағы тауарлар тізімі</h2>
+        <div class="tools">
+          <input type="search" id="search" placeholder="🔍 Іздеу..." aria-label="Іздеу">
+          <button id="refresh-btn" class="btn btn-outline">↻ Жаңарту</button>
+        </div>
+      </div>
+
+      <div id="loading-state" class="state-box">Деректер жүктелуде...</div>
+      <div id="empty-state" class="state-box hidden">Қоймада әзірге тауарлар жоқ.</div>
+
+      <div class="table-wrapper hidden" id="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">№</th>
+              <th>Тауар атауы</th>
+              <th>Саны</th>
+              <th>Күйі</th>
+              <th>Әрекеттер</th>
+            </tr>
+          </thead>
+          <tbody id="items-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Өшіруді растау -->
+  <dialog id="confirm-dialog">
+    <h3>Тауарды өшіру</h3>
+    <p id="confirm-text"></p>
+    <div class="btn-group">
+      <button id="confirm-yes" class="btn btn-delete">Иә, өшіру</button>
+      <button id="confirm-no" class="btn btn-secondary">Жоқ</button>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
