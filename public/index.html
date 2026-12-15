@@ -12,7 +12,8 @@
       <div class="brand"><span class="brand-icon">📦</span> Қойманы басқару <small>Нұсқа №5</small></div>
       <nav class="nav-links">
         <a href="#add-section">Тауар қосу</a>
-        <a href="#list-section">Тауарлар тізімі</a>
+        <a href="#list-section">Тізім</a>
+        <a href="/api/export.csv">⬇ CSV</a>
         <a href="/health" target="_blank">API күйі</a>
       </nav>
     </div>
@@ -21,25 +22,31 @@
   <main class="container">
     <div id="status-banner" class="toast hidden" role="alert"></div>
 
-    <!-- Статистика -->
     <section class="stats">
       <div class="stat"><span class="stat-icon">🏷️</span><div><div class="stat-value" id="stat-kinds">0</div><div class="stat-label">Тауар түрлері</div></div></div>
       <div class="stat"><span class="stat-icon">📊</span><div><div class="stat-value" id="stat-total">0</div><div class="stat-label">Жалпы саны (дана)</div></div></div>
+      <div class="stat"><span class="stat-icon">💰</span><div><div class="stat-value" id="stat-value">0</div><div class="stat-label">Қойма құны (₸)</div></div></div>
       <div class="stat"><span class="stat-icon">⚠️</span><div><div class="stat-value" id="stat-low">0</div><div class="stat-label">Аз қалғандар (&lt; 15)</div></div></div>
+    </section>
+
+    <section class="card" id="cat-card">
+      <h2>Санаттар бойынша қойма</h2>
+      <div id="cat-bars"></div>
     </section>
 
     <section id="add-section" class="card">
       <h2>Жаңа тауар қосу</h2>
       <form id="add-form" novalidate>
         <div class="form-row">
-          <div class="form-group">
-            <label for="add-name">Тауар атауы *</label>
-            <input type="text" id="add-name" placeholder="Мысалы: Ноутбук ASUS" required>
-          </div>
-          <div class="form-group">
-            <label for="add-quantity">Саны (дана) *</label>
-            <input type="number" id="add-quantity" placeholder="Мысалы: 15" min="0" required>
-          </div>
+          <div class="form-group"><label for="add-name">Тауар атауы *</label>
+            <input type="text" id="add-name" placeholder="Мысалы: Ноутбук ASUS" required></div>
+          <div class="form-group"><label for="add-quantity">Саны (дана) *</label>
+            <input type="number" id="add-quantity" placeholder="15" min="0" required></div>
+          <div class="form-group"><label for="add-price">Бағасы (₸)</label>
+            <input type="number" id="add-price" placeholder="0" min="0" step="0.01"></div>
+          <div class="form-group"><label for="add-category">Санат</label>
+            <div class="inline"><select id="add-category"></select>
+              <button type="button" class="btn btn-outline btn-add-cat" title="Жаңа санат">＋</button></div></div>
         </div>
         <button type="submit" class="btn btn-primary">＋ Қосу</button>
       </form>
@@ -50,14 +57,14 @@
       <form id="edit-form" novalidate>
         <input type="hidden" id="edit-id">
         <div class="form-row">
-          <div class="form-group">
-            <label for="edit-name">Тауар атауы *</label>
-            <input type="text" id="edit-name" required>
-          </div>
-          <div class="form-group">
-            <label for="edit-quantity">Саны (дана) *</label>
-            <input type="number" id="edit-quantity" min="0" required>
-          </div>
+          <div class="form-group"><label for="edit-name">Тауар атауы *</label>
+            <input type="text" id="edit-name" required></div>
+          <div class="form-group"><label for="edit-quantity">Саны (дана) *</label>
+            <input type="number" id="edit-quantity" min="0" required></div>
+          <div class="form-group"><label for="edit-price">Бағасы (₸)</label>
+            <input type="number" id="edit-price" min="0" step="0.01"></div>
+          <div class="form-group"><label for="edit-category">Санат</label>
+            <select id="edit-category"></select></div>
         </div>
         <div class="btn-group">
           <button type="submit" class="btn btn-success">Сақтау</button>
@@ -67,40 +74,64 @@
     </section>
 
     <section id="list-section" class="card">
-      <div class="section-header">
-        <h2>Қоймадағы тауарлар тізімі</h2>
-        <div class="tools">
-          <input type="search" id="search" placeholder="🔍 Іздеу..." aria-label="Іздеу">
-          <button id="refresh-btn" class="btn btn-outline">↻ Жаңарту</button>
-        </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="items">📋 Тауарлар</button>
+        <button class="tab" data-tab="log">🕘 Журнал</button>
+        <button class="tab" data-tab="trash">🗑 Себет <span id="trash-count" class="pill">0</span></button>
       </div>
 
-      <div id="loading-state" class="state-box">Деректер жүктелуде...</div>
-      <div id="empty-state" class="state-box hidden">Қоймада әзірге тауарлар жоқ.</div>
+      <!-- Тауарлар -->
+      <div id="tab-items">
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="🔍 Іздеу..." aria-label="Іздеу">
+          <select id="filter-category" aria-label="Санат"></select>
+          <select id="sort" aria-label="Сұрыптау">
+            <option value="id">Қосылу реті</option>
+            <option value="name">Атауы</option>
+            <option value="quantity">Саны</option>
+            <option value="price">Бағасы</option>
+            <option value="created_at">Күні</option>
+          </select>
+          <button id="order-btn" class="btn btn-outline" title="Бағыты">↑</button>
+          <button id="refresh-btn" class="btn btn-outline">↻</button>
+        </div>
+        <div id="loading-state" class="state-box">Деректер жүктелуде...</div>
+        <div id="empty-state" class="state-box hidden">Қоймада әзірге тауарлар жоқ.</div>
+        <div class="table-wrapper hidden" id="table-wrapper">
+          <table>
+            <thead><tr>
+              <th class="num">№</th><th>Тауар атауы</th><th>Санат</th><th>Бағасы</th>
+              <th>Саны</th><th>Күйі</th><th>Күні</th><th>Әрекеттер</th>
+            </tr></thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="pager"></div>
+      </div>
 
-      <div class="table-wrapper hidden" id="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th class="num">№</th>
-              <th>Тауар атауы</th>
-              <th>Саны</th>
-              <th>Күйі</th>
-              <th>Әрекеттер</th>
-            </tr>
-          </thead>
-          <tbody id="items-tbody"></tbody>
-        </table>
+      <!-- Журнал -->
+      <div id="tab-log" class="hidden">
+        <div class="table-wrapper"><table>
+          <thead><tr><th>Уақыты</th><th>Тауар</th><th>Әрекет</th><th>Өзгеріс</th><th>Қалдық</th></tr></thead>
+          <tbody id="log-tbody"></tbody></table></div>
+        <div id="log-empty" class="state-box hidden">Журнал бос.</div>
+      </div>
+
+      <!-- Себет -->
+      <div id="tab-trash" class="hidden">
+        <div class="table-wrapper"><table>
+          <thead><tr><th>Тауар</th><th>Санат</th><th>Саны</th><th>Өшірілген</th><th>Әрекеттер</th></tr></thead>
+          <tbody id="trash-tbody"></tbody></table></div>
+        <div id="trash-empty" class="state-box hidden">Себет бос.</div>
       </div>
     </section>
   </main>
 
-  <!-- Өшіруді растау -->
   <dialog id="confirm-dialog">
-    <h3>Тауарды өшіру</h3>
+    <h3 id="confirm-title">Растау</h3>
     <p id="confirm-text"></p>
     <div class="btn-group">
-      <button id="confirm-yes" class="btn btn-delete">Иә, өшіру</button>
+      <button id="confirm-yes" class="btn btn-delete">Иә</button>
       <button id="confirm-no" class="btn btn-secondary">Жоқ</button>
     </div>
   </dialog>
